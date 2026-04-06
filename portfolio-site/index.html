@@ -1,0 +1,415 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.4">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="zh-CN"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;马明昊 Minghao MA - 3D 数字星系作品集&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&amp;family=Plus+Jakarta+Sans:wght@200;400;600&amp;display=swap');</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>body { margin: 0; background-color: #000000; color: #ffffff; font-family: 'Plus Jakarta Sans', sans-serif; overflow: hidden; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>#canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; transition: opacity 0.8s; }</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.ui-layer { position: relative; z-index: 10; pointer-events: none; height: 100vh; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.interactive { pointer-events: auto; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.glass { background: rgba(255, 255, 255, 0.01); backdrop-filter: blur(40px); border: 1px solid rgba(255, 255, 255, 0.05); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.title-font { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.04em; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.scanline { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.01), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.01)); z-index: 2; background-size: 100% 4px, 3px 100%; pointer-events: none; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>#detail-view {<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: fixed; top: 0; left: 0; width: 100%; height: 100%;<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>z-index: 100; background: #000000; display: none; overflow-y: auto;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transform: translateY(100%); transition: transform 0.9s cubic-bezier(0.23, 1, 0.32, 1);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>#detail-view.active { display: block; transform: translateY(0); }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>#floating-label {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: fixed; pointer-events: none; z-index: 50; opacity: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: 10px 24px; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(20px);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transform: translate(20px, 20px) scale(0.9);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-family: 'Space Grotesk', sans-serif; text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>letter-spacing: 0.5em; font-size: 14px; font-weight: 700; color: #ffffff;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>white-space: nowrap; box-shadow: 0 0 30px rgba(0,0,0,1);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>#floating-label.active { opacity: 1; transform: translate(45px, 45px) scale(1); }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.bottom-nav-hint {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: flex; align-items: center; justify-content: center; gap: 15px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: 6px 20px; border: 0.5px solid rgba(255, 255, 255, 0.1);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 2px; pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.hint-text { font-size: 10px; color: rgba(255, 255, 255, 0.9); letter-spacing: 0.5em; text-transform: uppercase; font-weight: 700; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.hint-dot { width: 3px; height: 3px; background: #60a5fa; border-radius: 50%; box-shadow: 0 0 8px #60a5fa; animation: blink 2s infinite; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.image-placeholder {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: #0a0a0a; border: 1px solid rgba(255,255,255,0.05);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 2.5rem; position: relative; overflow: hidden;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: flex; align-items: center; justify-content: center;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.custom-scroll::-webkit-scrollbar { width: 3px; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.custom-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.deco-tag { font-family: monospace; font-size: 10px; color: #60a5fa; padding: 2px 8px; border: 0.5px solid rgba(96, 165, 250, 0.3); border-radius: 2px; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.fade-img { animation: fadeIn 1.5s ease-out forwards; opacity: 0; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>@keyframes fadeIn { from { opacity: 0; transform: scale(1.05); filter: blur(10px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.orbi-flow-field {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: radial-gradient(circle at 50% 50%, rgba(96, 165, 250, 0.08) 0%, transparent 80%);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: relative;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.orbi-flow-field::before {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>content: ''; position: absolute; inset: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background-size: 50px 50px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>mask-image: radial-gradient(circle, black, transparent);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>animation: pulseGrid 10s infinite alternate;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>z-index: 5;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>@keyframes pulseGrid { 0% { opacity: 0.2; transform: scale(1); } 100% { opacity: 0.4; transform: scale(1.05); } }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.energy-beam {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: absolute; width: 1px; height: 150px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: linear-gradient(to bottom, transparent, #60a5fa, transparent);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>animation: beamTravel 4s infinite linear;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>opacity: 0; z-index: 10; pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>@keyframes beamTravel { 0% { top: -30%; opacity: 0; } 50% { opacity: 0.8; } 100% { top: 130%; opacity: 0; } }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="canvas-container"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="scanline"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="floating-label"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="main-view" class="ui-layer flex flex-col justify-between p-10 md:p-16"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;header class="flex justify-between items-start"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="interactive"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p class="text-[10px] tracking-[0.5em] uppercase opacity-30 mb-2 font-bold"&gt;Minghao MA · Identity Node&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;h1 class="title-font text-5xl md:text-6xl font-bold uppercase leading-none"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Digital &lt;br&gt;&lt;span class="text-blue-500/90"&gt;Curator&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="hidden lg:block interactive text-right"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p class="text-[9px] font-bold tracking-[0.3em] uppercase text-blue-500 mb-2 font-mono tracking-tighter animate-pulse"&gt;● SYSTEM OPERATIONAL&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p class="text-[10px] text-white/40 tracking-[0.2em]"&gt;CORE ACTIVE&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;footer class="flex justify-between items-end"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="interactive space-y-4 flex-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="flex gap-8 text-[10px] font-bold tracking-[0.4em] uppercase text-white/40"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;a href="mailto:jokermmh@163.com" class="hover:text-blue-500 transition-all underline underline-offset-8"&gt;Email&lt;/a&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;a href="https://minghaoma.com" target="_blank" class="hover:text-blue-500 transition-all underline underline-offset-8"&gt;Archive&lt;/a&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="flex-1 flex justify-center mb-[-4px]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="bottom-nav-hint"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span class="hint-dot"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="hint-text"&gt;交互星体以解码作品宇宙&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span class="hint-dot"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="text-right interactive hidden md:block flex-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="text-[9px] font-mono text-white/20 mb-1 tracking-widest uppercase"&gt;Multi-modal AI Design SOP / 2026&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="h-[1px] w-48 bg-white/10 ml-auto"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/footer&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="project-info" class="fixed top-1/2 right-12 -translate-y-1/2 w-80 z-[60] glass p-10 flex flex-col justify-center opacity-0 pointer-events-none transition-all duration-1000 translate-x-20 rounded-[3rem]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button id="close-drawer" class="absolute top-8 right-8 text-white/20 hover:text-white transition-all interactive"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path d="M6 18L18 6M6 6l12 12" stroke-width="1.5"&gt;&lt;/path&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="space-y-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div id="drawer-tag" class="text-blue-500 text-[9px] uppercase tracking-[0.4em] font-bold"&gt;Category&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h3 id="drawer-title" class="title-font text-4xl font-bold leading-tight"&gt;Project&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p id="drawer-desc" class="text-white/40 text-[11px] leading-relaxed font-light"&gt;&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button id="open-detail-btn" class="w-full py-5 border border-white/10 rounded-2xl text-[10px] font-bold tracking-[0.2em] uppercase interactive hover:bg-white hover:text-black transition-all"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>进入档案</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="detail-view" class="custom-scroll"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;nav class="sticky top-0 z-[110] px-10 py-6 flex justify-between items-center glass"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button id="back-to-universe" class="text-[10px] font-bold uppercase tracking-[0.3em] flex items-center gap-4 hover:gap-6 transition-all"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-width="1.5"&gt;&lt;/path&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>返回宇宙</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div id="detail-nav-title" class="title-font text-xs font-bold opacity-30 uppercase tracking-widest"&gt;Digital Archive&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="w-10"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/nav&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;main id="detail-content" class="max-w-7xl mx-auto px-6 py-20 md:py-40 space-y-48"&gt;&lt;/main&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- 核心 Shader：不规则流体花纹 ---</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const sunVertexShader = `varying vec3 vPosition; varying vec3 vNormal; varying vec3 vViewPosition; void main() { vPosition = position; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); vNormal = normalize(normalMatrix * normal); vViewPosition = -mvPosition.xyz; gl_Position = projectionMatrix * mvPosition; }`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const sunFragmentShader = `uniform float uTime; uniform float uHover; varying vec3 vPosition; varying vec3 vNormal; varying vec3 vViewPosition; vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; } vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; } vec3 permute(vec3 x) { return mod289(((x*34.0)+1.0)*x); } vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); } vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; } float snoise(vec3 v) { const vec2 C = vec2(1.0/6.0, 1.0/3.0) ; const vec4 D = vec4(0.0, 0.5, 1.0, 2.0); vec3 i = floor(v + dot(v, C.yyy) ); vec3 x0 = v - i + dot(i, C.xxx) ; vec3 g = step(x0.yzx, x0.xyz); vec3 l = 1.0 - g; vec3 i1 = min( g.xyz, l.zxy ); vec3 i2 = max( g.xyz, l.zxy ); vec3 x1 = x0 - i1 + C.xxx; vec3 x2 = x0 - i2 + C.yyy; vec3 x3 = x0 - D.yyy; i = mod289(i); vec4 p = permute( permute( permute( i.z + vec4(0.0, i1.z, i2.z, 1.0 )) + i.y + vec4(0.0, i1.y, i2.y, 1.0 )) + i.x + vec4(0.0, i1.x, i2.x, 1.0 )); float n_ = 0.142857142857; vec3 ns = n_ * D.wyz - D.xzx; vec4 j = p - 49.0 * floor(p * ns.z * ns.z); vec4 x_ = floor(j * ns.z); vec4 y_ = floor(j - 7.0 * x_ ); vec4 x = x_ *ns.x + ns.yyyy; vec4 y = y_ *ns.x + ns.yyyy; vec4 h = 1.0 - abs(x) - abs(y); vec4 b0 = vec4( x.xy, y.xy ); vec4 b1 = vec4( x.zw, y.zw ); vec4 s0 = floor(b0)*2.0 + 1.0; vec4 s1 = floor(b1)*2.0 + 1.0; vec4 sh = -step(h, vec4(0.0)); vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy ; vec4 a1 = b1.xzyw + s1.zzww*sh.zzww ; vec3 p0 = vec3(a0.xy,h.x); vec3 p1 = vec3(a0.zw,h.y); vec3 p2 = vec3(a1.xy,h.z); vec3 p3 = vec3(a1.zw,h.w); vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3))); p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w; vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0); return 42.0 * dot( m*m*m*m, vec4( dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3) ) ); } float fbm(vec3 p) { float v = 0.0; float a = 0.5; vec3 shift = vec3(100); for (int i = 0; i &lt; 5; ++i) { v += a * snoise(p); p = p * 2.0 + shift; a *= 0.5; } return v; } void main() { float fresnel = pow(1.3 - dot(normalize(vNormal), normalize(vViewPosition)), 3.0); vec3 q = vec3(fbm(vPosition * 0.1 + uTime * 0.1), fbm(vPosition * 0.12 - uTime * 0.05), uTime * 0.03); vec3 r = vec3(fbm(vPosition * 0.15 + 4.0 * q + uTime * 0.2), fbm(vPosition * 0.2 + 2.0 * q - uTime * 0.1), uTime * 0.05); float f = fbm(vPosition * 0.08 + 6.0 * r); vec3 whiteCore = vec3(2.0, 2.0, 2.2); vec3 blueEnergy = vec3(0.1, 0.5, 1.0); vec3 neonPurple = vec3(0.7, 0.3, 1.0); vec3 baseColor = mix(blueEnergy, neonPurple, f * 1.5); vec3 color = mix(baseColor, whiteCore, pow(f, 3.0)); color += mix(blueEnergy, neonPurple, uHover) * fresnel * (10.0 + uHover * 15.0); gl_FragColor = vec4(color * (0.95 + 0.05 * sin(uTime * 3.0)), 1.0); }`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const projectData = {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>"Identity": {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>title: "马明昊 MINGHAO MA", tag: "Identity Node / UX Architect", brief: "核心身份解析。点击进入个人视觉档案。", isProfile: true,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>heroImg: "https://nos.netease.com/ysf/68ac1b2fb03ed403f380dfc6e4049172.png"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>},</p>
+<p class="p1"><span class="Apple-converted-space">            </span>"天宁一号": {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>title: "天宁一号", tag: "智慧园区 · 管理中枢", brief: "整合 8 大管理模块，实现 5.6 万㎡文创园区的数字化运营闭环。",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>stats: [{ label: "架构规模", value: "8 模块" }, { label: "覆盖面积", value: "5.6万㎡" }, { label: "交付标准", value: "SOP化" }],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>heroImg: "https://zl.wpscdn.cn/2026/04/05/space_img/efd106c7-32c0-47b6-8a06-08adeeab40cc.png",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>problems: [</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ p: "运营数据的碎片化与孤岛效应", d: "传统园区管理依赖于多个独立系统，导致信息流转效率低下，管理者难以从全局视角洞察园区的实时运行状态。" },</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ p: "线下导览与商户互动的滞后性", d: "园区的物理空间庞大，商户信息变动频繁，传统的纸质或单点触摸屏导览无法提供实时的活动反馈与商业曝光。" }</p>
+<p class="p1"><span class="Apple-converted-space">                </span>],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>visuals: [</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ title: "数字化孪生管理中枢", desc: "构建了覆盖园区 330° 全景的数字化孪生界面，集成了安防监控、能源耗损、商户租赁状态等核心维度，实现‘一屏总揽’的高效管控。" },</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ title: "全生命周期商户管理系统", desc: "通过模块化设计，为商户从入驻申请、装修申报到后期运营推广提供全链路的数字化 SOP，大幅缩短了行政流程处理周期。" }</p>
+<p class="p1"><span class="Apple-converted-space">                </span>],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>color: 0x1B4F2E, distance: 15, size: 2.8, speed: 0.003</p>
+<p class="p1"><span class="Apple-converted-space">            </span>},</p>
+<p class="p1"><span class="Apple-converted-space">            </span>"Somnora": {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>title: "Somnora", tag: "AI 产品 / 神经设计", brief: "重塑梦境体验。利用 EEG 脑电波监测与 NLP 叙事重建，解决 95% 的潜意识信息遗忘痛点。",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>stats: [{ label: "拦截遗忘", value: "95%" }, { label: "采集模式", value: "双轨监测" }, { label: "重现形态", value: "3 态输出" }],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>heroImg: "Frame 145.jpg", video: "https://file.icve.com.cn/file_doc/qdqqd/jSLemXJV_vip.mp4",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>problems: [{ p: "潜意识数据的永久流失", d: "大多数人无法记住完整梦境，关键细节、叙事逻辑与原始情感在清醒后 5 分钟内会流失约 95%。" }],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>visuals: [</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ title: "神经数据映射系统", desc: "Somnora 实时解析 α β δ θ γ 脑电波分段。系统将生理信号转化为动态的情绪热力图，精准定位梦境中的关键转折节点。" },</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ title: "NLP 叙事重建", desc: "结合 AI 大模型，重塑梦境的叙事逻辑与感官重现。" }</p>
+<p class="p1"><span class="Apple-converted-space">                </span>],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>color: 0x6035BA, distance: 30, size: 2.2, speed: 0.004</p>
+<p class="p1"><span class="Apple-converted-space">            </span>},</p>
+<p class="p1"><span class="Apple-converted-space">            </span>"Orbi": {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>title: "Orbi Galaxy", tag: "EdTech / 游戏化学习星系", brief: "重塑技术进阶节奏。整合 126+ AI 学习工具，通过星球演化逻辑提供即时反馈。",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>stats: [{ label: "学习节点", value: "126+" }, { label: "XP 系统", value: "AI 驱动" }, { label: "交互反馈", value: "Real-time" }],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>heroImg: "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&amp;w=2070&amp;auto=format&amp;fit=crop", video: "https://file.icve.com.cn/file_doc/qdqqd/j315wOkd_vip.mp4",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>problems: [{ p: "认知过载", d: "学习者难以在海量工具中找到路径。通过星际导航逻辑转化为系统性探险。" }],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>visuals: [</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ title: "星际拓扑路径", desc: "将学习主题映射为宇宙恒星系统，卫星代表具体的 Agent 工具。" },</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ title: "外观进化系统", desc: "积累 XP 可触发星球外观的动态重塑，实现成就感具象化。" }</p>
+<p class="p1"><span class="Apple-converted-space">                </span>],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>color: 0x2C9982, distance: 45, size: 2.5, speed: 0.002</p>
+<p class="p1"><span class="Apple-converted-space">            </span>},</p>
+<p class="p1"><span class="Apple-converted-space">            </span>"NutriOracle": {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>title: "NutriOracle", tag: "AI 视觉 / 健康科技", brief: "机甲美学融入。1秒视觉解析全食材营养，降低日常记录门槛。",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>stats: [{ label: "视觉解析", value: "1s" }, { label: "效能提升", value: "300%" }, { label: "UI 风格", value: "机甲" }],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>heroImg: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?q=80&amp;w=2070&amp;auto=format&amp;fit=crop", video: "https://file.icve.com.cn/file_doc/qdqqd/Q6OiThOE_vip.mp4",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>problems: [{ p: "手动录入负荷", d: "传统的健康管理应用依赖繁琐输入。NutriOracle 通过一拍即得消解痛点。" }],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>visuals: [</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ title: "瞬时营养解析", desc: "秒级拆解食材成分并精确推算热量与微量元素。" },</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ title: "机甲爪机交互", desc: "首创 Mecha Claw 模式，将功能选择转化为有趣的物理抓取动作。" }</p>
+<p class="p1"><span class="Apple-converted-space">                </span>],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>color: 0x242548, distance: 60, size: 2.3, speed: 0.0015</p>
+<p class="p1"><span class="Apple-converted-space">            </span>},</p>
+<p class="p1"><span class="Apple-converted-space">            </span>"Woolworths": {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>title: "Woolworths Future", tag: "服务设计 / 未来零售", brief: "基于澳洲留学生痛点的零感结账设计。利用自动履单系统重塑零售体验。",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>stats: [{ label: "调研样本", value: "Intl. Students" }, { label: "痛点率", value: "88%" }, { label: "交付方案", value: "Robotics" }],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>heroImg: "https://nos.netease.com/ysf/7abc4b1d8ca23e6bda9135bd65d32b62.png",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>problems: [{ p: "购物焦虑", d: "调研揭示了留学生面临排队时间长、语言障碍及搬运重物三大痛点。" }],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>visuals: [</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ title: "Smart Shelf 智能货架", desc: "感应商品离架状态并自动结算，彻底消解扫码环节。" },</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ title: "机器人履单系统", desc: "自动分拣打包并配送至校区，解决最后一公里体力消耗。" }</p>
+<p class="p1"><span class="Apple-converted-space">                </span>],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>color: 0x178841, distance: 75, size: 2.7, speed: 0.001</p>
+<p class="p1"><span class="Apple-converted-space">            </span>},</p>
+<p class="p1"><span class="Apple-converted-space">            </span>"Nexly": {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>title: "Nexly", tag: "AI 内容导航 / 兴趣图腾", brief: "兴趣可视化。AI 学习用户轨迹，将推荐具象化为独特的视觉图腾系统。",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>stats: [{ label: "匹配度", value: "95%" }, { label: "实时性", value: "Live" }, { label: "视觉引擎", value: "Generative" }],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>heroImg: "https://bbs.djicdn.com/data/attachment/forum/202604/05/0070goBN4K0G9K0SK3IY.png",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>problems: [{ p: "推荐算法的‘黑盒’感知", d: "用户往往无法感知推荐系统背后的逻辑。Nexly 旨在将抽象算法转化为直观的视觉图腾。" }],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>visuals: [</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ title: "兴趣图腾动态生成", desc: "系统深度学习用户的点击轨迹，实时映射个人偏好。" },</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ title: "星际拓扑导航引擎", desc: "所有内容根据关联度分布在多维空间中，通过跃迁交互发现新内容。" }</p>
+<p class="p1"><span class="Apple-converted-space">                </span>],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>color: 0x1C73D2, distance: 90, size: 2.3, speed: 0.0008</p>
+<p class="p1"><span class="Apple-converted-space">            </span>},</p>
+<p class="p1"><span class="Apple-converted-space">            </span>"PivotOS": {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>title: "Pivot OS", tag: "商业建筑 / SaaS 操作系统", brief: "macOS 风格的商业建筑管理工作台。整合能碳、设备、工单等 8 大核心 App，实现数据驱动的建筑运营。",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>stats: [{ label: "价值主张", value: "人效/节能/品质" }, { label: "交互模型", value: "Desktop Shell" }, { label: "隔离级别", value: "SaaS 多租户" }],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>heroImg: "https://cn.atoilgas.com/uploads/20260405/e42dd6674ac0c08ab9bb84252688affb.png",</p>
+<p class="p1"><span class="Apple-converted-space">                </span>problems: [{ p: "系统烟囱化破碎", d: "商业建筑子系统独立导致数据孤岛。PivotOS 通过统一底座与 App 化界面解决难题。" }],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>visuals: [</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ title: "App 化运营生态", desc: "功能领域封装为独立 App，共享数据总线，支持动态选配。" },</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ title: "高性能 IoT 引擎", desc: "集成 TDengine 与 MQTT，实时处理海量 IoT 点位数据。" }</p>
+<p class="p1"><span class="Apple-converted-space">                </span>],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>color: 0x22c55e, distance: 105, size: 2.0, speed: 0.0007</p>
+<p class="p1"><span class="Apple-converted-space">            </span>},</p>
+<p class="p1"><span class="Apple-converted-space">            </span>"Gamma": { title: "Project Gamma", tag: "Innovation", brief: "构建中...", isPlaceholder: true, color: 0x333333, distance: 120, size: 2.0, speed: 0.0006 },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>"Delta": { title: "Project Delta", tag: "Future Lab", brief: "策划中...", isPlaceholder: true, color: 0x333333, distance: 135, size: 2.0, speed: 0.0005 },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>"Epsilon": { title: "Project Epsilon", tag: "Digital Lab", brief: "设计中...", isPlaceholder: true, color: 0x333333, distance: 150, size: 2.0, speed: 0.0004 }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>let scene, camera, renderer, starParticles, sunGroup, sunShaderMaterial, detailOpen = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let centralRing; const planets = []; let mouse, raycaster;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let hoveredObj = null; let sunScaleTarget = 1; let sunScaleCurrent = 1; let sunHoverTarget = 0; let sunHoverCurrent = 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function initScene() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>mouse = new THREE.Vector2(); raycaster = new THREE.Raycaster();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 4000);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>camera.position.set(0, 100, 160); camera.lookAt(0, 0, 0); renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });</p>
+<p class="p1"><span class="Apple-converted-space">            </span>renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('canvas-container').appendChild(renderer.domElement);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const starGeo = new THREE.BufferGeometry(); const starPos = []; for(let i=0; i&lt;60000; i++) starPos.push((Math.random()-0.5)*1500, (Math.random()-0.5)*1500, (Math.random()-0.5)*1500);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>starParticles = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.03, transparent: true, opacity: 0.4 })); scene.add(starParticles);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>sunGroup = new THREE.Group(); sunShaderMaterial = new THREE.ShaderMaterial({ vertexShader: sunVertexShader, fragmentShader: sunFragmentShader, uniforms: { uTime: { value: 0 }, uHover: { value: 0 } }, transparent: true });</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const sunCore = new THREE.Mesh(new THREE.SphereGeometry(7, 64, 64), sunShaderMaterial); sunCore.userData = { isSun: true, key: "Identity" }; sunGroup.add(sunCore);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const glowMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.3, side: THREE.BackSide, blending: THREE.AdditiveBlending });</p>
+<p class="p1"><span class="Apple-converted-space">            </span>sunGroup.add(new THREE.Mesh(new THREE.SphereGeometry(10.5, 64, 64), glowMat));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const ringCount = 8000; const ringPos = []; for(let i=0; i&lt;ringCount; i++) { const angle = Math.random()*Math.PI*2; const radius = 11+Math.random()*15; ringPos.push(Math.cos(angle)*radius, (Math.random()-0.5)*0.5, Math.sin(angle)*radius); }</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const ringGeo = new THREE.BufferGeometry(); ringGeo.setAttribute('position', new THREE.Float32BufferAttribute(ringPos, 3));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>centralRing = new THREE.Points(ringGeo, new THREE.PointsMaterial({ color: 0x60a5fa, size: 0.05, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending }));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>sunGroup.add(centralRing); scene.add(sunGroup);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Object.keys(projectData).forEach((key) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const data = projectData[key]; if(data.isProfile) return;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const pGroup = new THREE.Group(); const planet = new THREE.Mesh(new THREE.SphereGeometry(data.size, 64, 64), new THREE.MeshPhongMaterial({ color: data.color, emissive: data.color, emissiveIntensity: data.isPlaceholder ? 0.1 : 0.6, shininess: 120 }));</p>
+<p class="p1"><span class="Apple-converted-space">                </span>planet.userData = { key: key }; pGroup.add(planet); const cloudGeo = new THREE.BufferGeometry(); const cloudPos = [];</p>
+<p class="p1"><span class="Apple-converted-space">                </span>for(let i=0; i&lt;(data.isPlaceholder ? 300 : 1200); i++) { const r = data.size * (1.2 + Math.random()*0.8); const theta = Math.random()*Math.PI*2; const phi = Math.random()*Math.PI; cloudPos.push(r*Math.sin(phi)*Math.cos(theta), r*Math.sin(phi)*Math.sin(theta), r*Math.cos(phi)); }</p>
+<p class="p1"><span class="Apple-converted-space">                </span>cloudGeo.setAttribute('position', new THREE.Float32BufferAttribute(cloudPos, 3)); pGroup.add(new THREE.Points(cloudGeo, new THREE.PointsMaterial({ color: data.color, size: 0.05, transparent: true, opacity: data.isPlaceholder ? 0.2 : 0.5, blending: THREE.AdditiveBlending })));</p>
+<p class="p1"><span class="Apple-converted-space">                </span>scene.add(pGroup); planets.push({ group: pGroup, mesh: planet, key, data, angle: Math.random()*Math.PI*2 });</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>scene.add(new THREE.PointLight(0xffffff, 5.5, 900)); scene.add(new THREE.AmbientLight(0x222222)); animate();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function animate() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>requestAnimationFrame(animate); const t = Date.now()*0.001; sunShaderMaterial.uniforms.uTime.value = t;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>sunScaleCurrent += (sunScaleTarget - sunScaleCurrent) * 0.08; sunHoverCurrent += (sunHoverTarget - sunHoverCurrent) * 0.05;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>sunGroup.scale.setScalar(sunScaleCurrent); sunShaderMaterial.uniforms.uHover.value = sunHoverCurrent;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>centralRing.rotation.y += 0.0015 * (1 + sunHoverCurrent * 6);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if(!detailOpen) { planets.forEach(p =&gt; { p.angle += p.data.speed; p.group.position.x = Math.cos(p.angle)*p.data.distance; p.group.position.z = Math.sin(p.angle)*p.data.distance; p.mesh.rotation.y += 0.008; }); starParticles.rotation.y += 0.000015; }</p>
+<p class="p1"><span class="Apple-converted-space">            </span>raycaster.setFromCamera(mouse, camera); const targets = [sunGroup.children[0], ...planets.map(p =&gt; p.mesh)]; const intersects = raycaster.intersectObjects(targets);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const fl = document.getElementById('floating-label');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if(intersects.length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const target = intersects[0].object;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if(hoveredObj !== target) { resetHover(); hoveredObj = target; const key = target.userData.key; fl.innerText = projectData[key].title; fl.classList.add('active'); if(target.userData.isSun) { sunScaleTarget = 1.15; sunHoverTarget = 1.0; } else { target.parent.scale.set(1.15, 1.15, 1.15); } document.body.style.cursor = 'pointer'; }</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} else { resetHover(); fl.classList.remove('active'); }</p>
+<p class="p1"><span class="Apple-converted-space">            </span>renderer.render(scene, camera);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function resetHover() { if(!hoveredObj) return; if(hoveredObj.userData.isSun) { sunScaleTarget = 1.0; sunHoverTarget = 0.0; } else { hoveredObj.parent.scale.set(1, 1, 1); } hoveredObj = null; document.body.style.cursor = 'default'; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.addEventListener('mousemove', e =&gt; { if(mouse) { mouse.x = (e.clientX/window.innerWidth)*2-1; mouse.y = -(e.clientY/window.innerHeight)*2+1; } const fl = document.getElementById('floating-label'); if(fl) { fl.style.left = e.clientX + 'px'; fl.style.top = e.clientY + 'px'; } });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.addEventListener('click', () =&gt; { if(hoveredObj) openDrawer(hoveredObj.userData.key); });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let currentKey = null; function openDrawer(key) { currentKey = key; const data = projectData[key]; const drawer = document.getElementById('project-info'); document.getElementById('drawer-title').innerText = data.title; document.getElementById('drawer-tag').innerText = data.tag; document.getElementById('drawer-desc').innerText = data.brief; drawer.style.opacity = '1'; drawer.style.pointerEvents = 'auto'; drawer.style.transform = 'translateY(-50%) translateX(0)'; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('close-drawer').onclick = () =&gt; { const drawer = document.getElementById('project-info'); drawer.style.opacity = '0'; drawer.style.pointerEvents = 'none'; drawer.style.transform = 'translateY(-50%) translateX(3rem)'; };</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('open-detail-btn').onclick = () =&gt; { if(currentKey) renderDetail(currentKey); };</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function renderDetail(key) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const data = projectData[key]; const main = document.getElementById('detail-content'); document.getElementById('detail-nav-title').innerText = data.title;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (data.isPlaceholder) { main.innerHTML = `&lt;section class="h-[60vh] flex flex-col items-center justify-center"&gt;&lt;h1 class="title-font text-9xl font-bold opacity-10 uppercase tracking-tighter"&gt;Under Construction&lt;/h1&gt;&lt;/section&gt;`; }</p>
+<p class="p1"><span class="Apple-converted-space">            </span>else if (data.isProfile) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>// 马明昊身份页：仅保留图片及装饰元素，移除之前的所有长篇文字</p>
+<p class="p1"><span class="Apple-converted-space">                </span>main.innerHTML = `</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;section class="min-h-[80vh] flex flex-col items-center justify-center animate-in fade-in zoom-in-95 duration-1000 space-y-12"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="flex items-center gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;span class="deco-tag"&gt;[ IDENTITY_LINK: ESTABLISHED ]&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;p class="text-[10px] tracking-[1em] text-blue-500 font-bold uppercase opacity-50"&gt;核心身份档案 / CORE REGISTRY&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span></p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="image-placeholder w-full max-w-6xl border-white/5 relative group orbi-flow-field h-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="energy-beam" style="left:30%"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="energy-beam" style="left:70%; animation-delay: 2.5s"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;img src="${data.heroImg}"<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                 </span>alt="Minghao MA Identity"<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                 </span>class="w-full h-auto object-contain p-4 md:p-12 fade-img relative z-10"</p>
+<p class="p1"><span class="Apple-converted-space">                                 </span>style="mix-blend-mode: lighten; opacity: 0.95;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="absolute inset-0 hidden items-center justify-center bg-[#050505] text-[12px] tracking-[0.8em] font-bold opacity-20 uppercase text-center p-8"&gt;[ DECODING_BIOMETRICS ]&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="pt-20 pb-10 opacity-20 flex flex-col items-center gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="h-px w-32 bg-gradient-to-r from-transparent via-blue-500/50 to-transparent"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;p class="text-[9px] font-mono tracking-widest uppercase"&gt;End of Visual Identity Registry&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/section&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>`;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const isAssetDriven = (key === 'Nexly' || key === 'Woolworths' || key === '天宁一号' || key === 'PivotOS');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>main.innerHTML = `</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;section class="space-y-16 animate-in fade-in slide-in-from-bottom-20 duration-1000"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="space-y-8"&gt;&lt;p class="text-[10px] tracking-[0.6em] text-blue-500 font-bold uppercase opacity-40"&gt;${data.tag}&lt;/p&gt;&lt;h1 class="title-font text-6xl md:text-9xl font-bold tracking-tighter leading-none"&gt;${data.title}&lt;/h1&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span></p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="image-placeholder w-full border-white/5 relative group orbi-flow-field ${isAssetDriven ? 'h-auto' : 'h-[75vh]'}"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="energy-beam" style="left:30%"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="energy-beam" style="left:70%; animation-delay: 2s"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>${data.video ?<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                </span>`&lt;video src="${data.video}" class="w-full h-full object-cover fade-img" autoplay loop muted playsinline oncanplay="this.play()" onerror="this.classList.add('hidden'); if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"&gt;&lt;/video&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                 </span>&lt;img src="${data.heroImg}" alt="${data.title}" class="w-full ${isAssetDriven ? 'h-auto' : 'h-full'} object-contain p-12 fade-img hidden" style="mix-blend-mode: lighten; opacity: 0.9; position: relative; z-index: 8;" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"&gt;` :<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                </span>`&lt;img src="${data.heroImg}" alt="${data.title}" class="w-full ${isAssetDriven ? 'h-auto' : 'h-full'} object-contain p-12 fade-img" style="mix-blend-mode: lighten; opacity: 0.9; position: relative; z-index: 8;" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"&gt;`</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="absolute inset-0 hidden items-center justify-center bg-[#050505] text-[12px] tracking-[0.8em] font-bold opacity-20 uppercase text-center p-8"&gt;[ ${data.title} KEY ASSET DECODING ]&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="grid grid-cols-1 md:grid-cols-3 gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>${data.stats.map(s =&gt; `&lt;div class="glass px-8 py-8 rounded-[2rem] text-center border-white/5 relative overflow-hidden"&gt;&lt;div class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-blue-500/20 to-transparent"&gt;&lt;/div&gt;&lt;p class="text-[9px] text-white/20 uppercase mb-2 tracking-widest font-bold"&gt;${s.label}&lt;/p&gt;&lt;p class="text-4xl font-bold font-mono text-white/90"&gt;${s.value}&lt;/p&gt;&lt;/div&gt;`).join('')}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/section&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>${data.problems ? `</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;section class="grid grid-cols-1 lg:grid-cols-12 gap-24 py-20 border-y border-white/5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="lg:col-span-4"&gt;&lt;h2 class="text-xs font-bold uppercase tracking-[0.6em] text-blue-500 mb-6"&gt;Core Challenges&lt;/h2&gt;&lt;p class="text-slate-500 text-sm font-light leading-relaxed italic"&gt;"重塑碎片化时代的叙事与认知。"&lt;/p&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="lg:col-span-8 space-y-12"&gt;${data.problems.map(p =&gt; `&lt;div class="space-y-4"&gt;&lt;div class="flex items-center gap-4"&gt;&lt;div class="w-1 h-1 bg-blue-500"&gt;&lt;/div&gt;&lt;h3 class="text-2xl font-bold tracking-tight"&gt;${p.p}&lt;/h3&gt;&lt;/div&gt;&lt;p class="text-white/40 text-lg leading-relaxed font-light"&gt;${p.d}&lt;/p&gt;&lt;/div&gt;`).join('')}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/section&gt;` : ''}</p>
+<p class="p2"><span class="Apple-converted-space">                    </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>${(key === 'Orbi' || key === 'Somnora' || key === 'NutriOracle' || key === 'Woolworths' || key === 'Nexly' || key === '天宁一号' || key === 'PivotOS') ? `</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;section class="max-w-4xl mx-auto space-y-32 pt-20"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;h2 class="text-center text-[11px] tracking-[1.5em] opacity-10 uppercase font-bold text-white/40"&gt;详细解构 // PROJECT DECODING&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="space-y-24"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>${data.visuals ? data.visuals.map(v =&gt; `</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;div class="space-y-8 group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>&lt;div class="flex items-center gap-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                        </span>&lt;div class="h-px w-12 bg-blue-500/30 group-hover:w-20 transition-all duration-700"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                        </span>&lt;h3 class="text-3xl font-bold text-white/90"&gt;${v.title}&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>&lt;p class="text-white/40 text-xl leading-relaxed font-light pl-18"&gt;${v.desc}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>`).join('') : ''}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/section&gt;` : `</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;section class="space-y-48"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;h2 class="text-center text-[11px] tracking-[1.5em] opacity-10 uppercase font-bold"&gt;设计资产归档 / ASSET ARCHIVE&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="grid grid-cols-1 gap-64"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>${data.visuals ? data.visuals.map((v, i) =&gt; `</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;div class="grid grid-cols-1 lg:grid-cols-12 gap-20 items-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>&lt;div class="lg:col-span-8 ${i % 2 !== 0 ? 'lg:order-2' : ''}"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                        </span>&lt;div class="image-placeholder aspect-video relative"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                            </span>&lt;div class="absolute inset-0 flex items-center justify-center opacity-20 text-[9px] tracking-[0.5em] font-bold uppercase p-12 text-center"&gt;[ ARCHIVE_DECODE: ${v.img || 'GALAXY_NODE'} ]&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                            </span>&lt;div class="asset-label"&gt;ARCHIVE 0${i+1}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>&lt;div class="lg:col-span-4 space-y-8"&gt;&lt;h3 class="text-4xl font-bold tracking-tight text-white/90"&gt;${v.title}&lt;/h3&gt;&lt;p class="text-white/40 text-lg font-light leading-relaxed"&gt;${v.desc}&lt;/p&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>`).join('') : ''}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/section&gt;`}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>`;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>detailOpen = true; document.getElementById('detail-view').classList.add('active'); document.getElementById('main-view').style.opacity = '0'; document.getElementById('canvas-container').style.opacity = '0.05';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('back-to-universe').onclick = () =&gt; { detailOpen = false; document.getElementById('detail-view').classList.remove('active'); document.getElementById('main-view').style.opacity = '1'; document.getElementById('canvas-container').style.opacity = '1'; };</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.onload = initScene; window.addEventListener('resize', () =&gt; { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
